@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05090b" />
+  <meta name="description" content="全球数据情报平台——三维地球、多源图层、历史回放与本地 Mock AI 辅助研判。" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>WORLDVIEW · 全球数据情报平台</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <main id="app">
+    <div id="scene-container" aria-label="可旋转缩放的三维地球，拖动旋转，滚轮缩放">
+      <div id="scene-fallback"><span></span><p>正在初始化全球视图…</p></div>
+    </div>
+    <div class="scanlines" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i></i></div>
+        <div><strong>WORLDVIEW</strong><span>全球数据情报平台</span></div>
+      </div>
+      <div class="top-status">
+        <span class="live-dot"></span><span>GLOBAL NETWORK</span><b>在线</b>
+        <span class="divider"></span><time id="utc-clock">UTC 00:00:00</time>
+      </div>
+      <nav class="top-actions" aria-label="窗口控制">
+        <button id="toggle-layers" class="icon-button" aria-label="显示或隐藏图层面板" title="图层面板">
+          <svg viewBox="0 0 24 24"><path d="m12 3-9 5 9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>
+        </button>
+        <button id="toggle-ai" class="icon-button" aria-label="显示或隐藏 AI 面板" title="AI 研判">
+          <svg viewBox="0 0 24 24"><path d="M12 3a4 4 0 0 0-4 4v1a4 4 0 0 0-3 6.5A4 4 0 0 0 8 21h1V3H8a4 4 0 0 0-3 6.5M12 3a4 4 0 0 1 4 4v1a4 4 0 0 1 3 6.5A4 4 0 0 1 16 21h-1V3"/><path d="M12 8v8M8 12h8"/></svg>
+        </button>
+        <button id="fullscreen" class="icon-button" aria-label="进入全屏" title="全屏">
+          <svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+        </button>
+      </nav>
+    </header>
+
+    <aside id="layers-panel" class="side-panel left-panel">
+      <section class="terminal-panel layer-section">
+        <div class="panel-heading"><span>数据图层</span><small><b id="active-layer-count">7</b> / 7 ACTIVE</small></div>
+        <div id="layer-list" class="layer-list"></div>
+        <div class="panel-footer"><span>数据源：LOCAL MOCK</span><span id="object-count">128 OBJECTS</span></div>
+      </section>
+      <section class="terminal-panel view-section">
+        <div class="panel-heading"><span>观察视角</span><small>CAMERA</small></div>
+        <div class="segmented" id="view-switch">
+          <button class="active" data-view="space">太空弧面</button><button data-view="near">近地鸟瞰</button>
+        </div>
+        <div class="panel-heading visual-title"><span>视觉模式</span><small>VISUAL</small></div>
+        <div class="segmented" id="mode-switch">
+          <button class="active" data-mode="normal">正常彩色</button><button data-mode="night">灰度热成像</button>
+        </div>
+        <div class="sliders">
+          <label><span>光晕 <output id="glow-value">65</output></span><input id="glow" type="range" min="0" max="100" value="65" /></label>
+          <label><span>锐化 <output id="sharp-value">55</output></span><input id="sharp" type="range" min="0" max="100" value="55" /></label>
+          <label><span>色调 <output id="hue-value">0</output></span><input id="hue" type="range" min="-60" max="60" value="0" /></label>
+        </div>
+        <button id="reset-visual" class="text-button">重置视觉参数</button>
+      </section>
+    </aside>
+
+    <aside id="ai-panel" class="side-panel right-panel">
+      <section class="terminal-panel ai-section">
+        <div class="ai-title"><div class="ai-symbol">AI</div><div><h2>智能情报研判</h2><span>LOCAL RULE ENGINE · MOCK</span></div><span class="secure">本地</span></div>
+        <div class="risk-summary">
+          <div><span>综合风险指数</span><strong id="risk-score">72</strong><small>/ 100</small></div>
+          <span id="risk-label" class="risk-tag">高风险</span>
+        </div>
+        <div class="risk-track"><i id="risk-bar" style="width:72%"></i></div>
+        <div class="analysis-block">
+          <div class="block-title"><span>态势摘要</span><small id="analysis-time">刚刚更新</small></div>
+          <p id="ai-summary">当前全球活动整体可控。东地中海 GPS 干扰与红海航道事件呈空间关联，建议提高相关海域目标的监视优先级。</p>
+        </div>
+        <div class="signal-grid">
+          <div><span>异常信号</span><strong id="signal-count">06</strong><small>较前期 +2</small></div>
+          <div><span>关联事件</span><strong id="related-count">12</strong><small>跨 4 个图层</small></div>
+        </div>
+        <div class="analysis-block recommendation-block">
+          <div class="block-title"><span>辅助决策建议</span><small>3 ACTIONS</small></div>
+          <ol id="recommendations">
+            <li><b>01</b><span>持续跟踪红海北部海上交通密度变化</span></li>
+            <li><b>02</b><span>核验东地中海导航干扰影响范围</span></li>
+            <li><b>03</b><span>对高风险禁飞区启用事件联动提醒</span></li>
+          </ol>
+        </div>
+        <form id="analysis-form" class="analysis-form">
+          <label for="analysis-query">向情报助手提问</label>
+          <div><input id="analysis-query" value="分析当前高优先级风险" autocomplete="off" /><button id="analyze-button" type="submit">研判</button></div>
+        </form>
+        <p class="ai-disclaimer">基于本地 Mock 数据的规则推演，不构成真实决策依据。</p>
+      </section>
+    </aside>
+
+    <div class="corner-data corner-tl"><span>VIEW / SPACE-01</span><b id="camera-coordinates">LAT 22.4° N · LON 108.2° E</b><small>ALT 12,742 KM · FOV 42°</small></div>
+    <div class="corner-data corner-tr"><span>SYS / WV-GLOBAL</span><b>LINK STABLE · 24 MS</b><small>ENCRYPTION AES-256</small></div>
+    <div class="corner-data corner-bl"><span>TRACKING</span><b id="tracking-text">FLIGHT 042 · SAT 016</b><small>LAST SYNC <time id="sync-time">00:00:00</time></small></div>
+    <div class="corner-data corner-br"><span>RENDER / WEBGL</span><b id="render-stats">60 FPS · 0 CALLS</b><small id="visual-params">GLOW 65 · SHARP 55 · HUE 0</small></div>
+
+    <div class="globe-caption"><span class="caption-line"></span><div><small>LIVE GEOSPATIAL PICTURE</small><b>全球实时态势</b></div><span class="caption-line"></span></div>
+    <div class="interaction-hint">拖动旋转 · 滚轮缩放 · 点击事件标记查看详情</div>
+
+    <section id="event-card" class="event-card" aria-modal="true" role="dialog" aria-labelledby="event-title" hidden>
+      <button id="close-event" class="event-close" aria-label="关闭事件详情">×</button>
+      <div class="event-kicker"><span id="event-type">情报事件</span><b id="event-level">高优先级</b></div>
+      <h2 id="event-title">事件名称</h2>
+      <p id="event-description"></p>
+      <dl><div><dt>发生时间</dt><dd id="event-time"></dd></div><div><dt>地理位置</dt><dd id="event-location"></dd></div><div><dt>信息来源</dt><dd>OSINT / MOCK · 可信度 87%</dd></div></dl>
+      <div class="event-actions"><button id="locate-event">重新定位</button><button id="analyze-event" class="primary">联动 AI 研判</button></div>
+    </section>
+
+    <section class="timeline-panel" aria-label="历史事件回放时间轴">
+      <div class="timeline-top">
+        <div class="timeline-title"><button id="play-button" aria-label="播放历史事件"><span id="play-icon">▶</span></button><div><b>历史事件回放</b><small>TEMPORAL INTELLIGENCE</small></div></div>
+        <div class="timeline-date"><span id="timeline-date">2026-12-25</span><b id="timeline-time">10:00:00</b><small>UTC+8</small></div>
+        <div class="playback-speed"><button class="active" data-speed="1">1×</button><button data-speed="4">4×</button><button data-speed="8">8×</button></div>
+      </div>
+      <div class="range-wrap"><input id="timeline" type="range" min="0" max="100" value="100" aria-label="拖动回放历史事件" /><div class="timeline-ticks"><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span></div></div>
+      <div id="event-ticks" class="event-ticks"></div>
+    </section>
+    <div id="toast" class="toast" role="status"></div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
